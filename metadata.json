@@ -1,0 +1,6 @@
+{
+  "name": "Sistem Report Harian BTQ & Tahfidz SMP Muhammadiyah 2",
+  "description": "Aplikasi Report Harian Baca Tulis Al-Qur'an (BTQ) & Tahfidz SMP Muhammadiyah 2 dengan akses multi-role (Wali Murid, Wali Kelas, Guru BTQ & Tahfidz, Admin)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
