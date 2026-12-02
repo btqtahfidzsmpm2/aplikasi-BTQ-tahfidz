@@ -63,6 +63,5 @@ export interface Teacher {
   role: 'Guru BTQ' | 'Guru Tahfidz' | 'Wali Kelas';
   username: string;
   phone: string;
+  password?: string;
 }
-
-

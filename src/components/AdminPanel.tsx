@@ -58,6 +58,7 @@ export function AdminPanel({
   // New Teacher form state
   const [teacherName, setTeacherName] = useState('');
   const [teacherUsername, setTeacherUsername] = useState('');
+  const [teacherPassword, setTeacherPassword] = useState('');
   const [teacherPhone, setTeacherPhone] = useState('');
 
   const handleCreateStudent = (e: React.FormEvent) => {
@@ -92,8 +93,8 @@ export function AdminPanel({
 
   const handleCreateTeacher = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!teacherName || !teacherUsername) {
-      alert('Mohon lengkapi Nama Guru dan Username.');
+    if (!teacherName || !teacherUsername || !teacherPassword) {
+      alert('Mohon lengkapi Nama Guru, Username, dan Password.');
       return;
     }
 
@@ -104,12 +105,14 @@ export function AdminPanel({
       role: roleName,
       username: teacherUsername.toLowerCase(),
       phone: teacherPhone || '081200000000',
+      password: teacherPassword,
     };
 
     onAddTeacher(newTeacher);
-    setSuccessMsg(`Berhasil menambahkan data ${roleName} baru!`);
+    setSuccessMsg(`Berhasil menambahkan data ${roleName} baru dengan password akun!`);
     setTeacherName('');
     setTeacherUsername('');
+    setTeacherPassword('');
     setTeacherPhone('');
     setTimeout(() => setSuccessMsg(''), 3000);
   };
@@ -138,7 +141,7 @@ export function AdminPanel({
   };
 
   const downloadTeacherBtqTemplate = () => {
-    const csvContent = "data:text/csv;charset=utf-8,Nama_Guru,Kelompok_BTQ,Username_Login,No_HP\nI'badurohman Zulfie,Qur'an PA E,gurubtq1,081234567890\nMarjuki Benghari,Jilid 5 A,gurubtq2,081345678901";
+    const csvContent = "data:text/csv;charset=utf-8,Nama_Guru,Kelompok_BTQ,Username_Login,Password_Login,No_HP\nI'badurohman Zulfie,Qur'an PA E,gurubtq1,btq2026,081234567890\nMarjuki Benghari,Jilid 5 A,gurubtq2,btq2026,081345678901";
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
@@ -149,7 +152,7 @@ export function AdminPanel({
   };
 
   const downloadTeacherTahfidzTemplate = () => {
-    const csvContent = "data:text/csv;charset=utf-8,Nama_Guru,Kelompok_Tahfidz,Username_Login,No_HP\nUstadz Tahfidz 1,Juz 1-3,gurutahfidz1,081234567890\nUstadz Tahfidz 2,Juz 4-6,gurutahfidz2,081345678901";
+    const csvContent = "data:text/csv;charset=utf-8,Nama_Guru,Kelompok_Tahfidz,Username_Login,Password_Login,No_HP\nUstadz Tahfidz 1,Juz 1-3,gurutahfidz1,tahfidz2026,081234567890\nUstadz Tahfidz 2,Juz 4-6,gurutahfidz2,tahfidz2026,081345678901";
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
@@ -213,26 +216,28 @@ export function AdminPanel({
               addedCount++;
             }
           } else if (type === 'guru-btq') {
-            const [name, kelompok, username, phone] = cols;
+            const [name, kelompok, username, password, phone] = cols;
             if (name && username) {
               const newTeacher: Teacher = {
                 id: 't-btq-' + Date.now() + '-' + i,
                 name: name,
                 role: 'Guru BTQ',
                 username: username.toLowerCase(),
+                password: password || 'btq2026',
                 phone: phone || '081234567890'
               };
               onAddTeacher(newTeacher);
               addedCount++;
             }
           } else if (type === 'guru-tahfidz') {
-            const [name, kelompok, username, phone] = cols;
+            const [name, kelompok, username, password, phone] = cols;
             if (name && username) {
               const newTeacher: Teacher = {
                 id: 't-tahfidz-' + Date.now() + '-' + i,
                 name: name,
                 role: 'Guru Tahfidz',
                 username: username.toLowerCase(),
+                password: password || 'tahfidz2026',
                 phone: phone || '081234567890'
               };
               onAddTeacher(newTeacher);
@@ -643,7 +648,6 @@ export function AdminPanel({
             </div>
           </div>
 
-          {/* Bulk Raport preview list */}
           <div className="space-y-6">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Pratinjau Siswa Kelas {bulkRaportClass} ({bulkStudents.length} Siswa)
@@ -883,7 +887,7 @@ export function AdminPanel({
             <div className="lg:col-span-1 bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-bold text-slate-900 dark:text-white text-base flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-indigo-600" /> Tambah Guru
+                  <Plus className="w-5 h-5 text-indigo-600" /> Tambah {guruSubTab === 'btq' ? 'Guru BTQ' : 'Guru Tahfidz'}
                 </h3>
                 <button
                   type="button"
@@ -897,7 +901,7 @@ export function AdminPanel({
               <div className="p-3 bg-indigo-50/50 dark:bg-indigo-950/30 rounded-2xl border border-dashed border-indigo-200 dark:border-indigo-800 space-y-2">
                 <label className="text-xs font-bold text-indigo-900 dark:text-indigo-200 flex items-center gap-1.5 cursor-pointer">
                   <Upload className="w-4 h-4 text-indigo-600" />
-                  Upload File CSV Guru
+                  Upload File CSV {guruSubTab === 'btq' ? 'Guru BTQ' : 'Guru Tahfidz'}
                 </label>
                 <input
                   type="file"
@@ -931,6 +935,17 @@ export function AdminPanel({
                   />
                 </div>
                 <div>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Password Login</label>
+                  <input
+                    type="password"
+                    value={teacherPassword}
+                    onChange={(e) => setTeacherPassword(e.target.value)}
+                    placeholder="Password akun..."
+                    required
+                    className="w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-slate-800 dark:text-slate-200"
+                  />
+                </div>
+                <div>
                   <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">No. Telepon / WA</label>
                   <input
                     type="text"
@@ -944,14 +959,16 @@ export function AdminPanel({
                   type="submit"
                   className="w-full py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white font-bold rounded-xl text-xs shadow-md transition-colors"
                 >
-                  Simpan Guru
+                  Simpan {guruSubTab === 'btq' ? 'Guru BTQ' : 'Guru Tahfidz'} Baru
                 </button>
               </form>
             </div>
 
             <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden space-y-4">
               <div className="p-6 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
-                <h3 className="font-bold text-slate-900 dark:text-white text-base">Daftar Guru Terdaftar</h3>
+                <h3 className="font-bold text-slate-900 dark:text-white text-base">
+                  Daftar {guruSubTab === 'btq' ? 'Guru BTQ' : 'Guru Tahfidz'} Terdaftar
+                </h3>
                 <span className="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
                   {filteredTeachers.length} Guru
                 </span>
@@ -963,6 +980,7 @@ export function AdminPanel({
                       <th className="p-3">Nama Guru</th>
                       <th className="p-3">Peran</th>
                       <th className="p-3">Username</th>
+                      <th className="p-3">Password</th>
                       <th className="p-3">Kontak WA</th>
                       <th className="p-3 text-right">Aksi</th>
                     </tr>
@@ -977,6 +995,7 @@ export function AdminPanel({
                           </span>
                         </td>
                         <td className="p-3 font-mono text-slate-600">{t.username}</td>
+                        <td className="p-3 font-mono text-slate-500">{t.password ? '••••••••' : 'btq/tahfidz2026'}</td>
                         <td className="p-3 font-mono text-slate-600">{t.phone}</td>
                         <td className="p-3 text-right">
                           <button

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { BookOpen, Lock, Search, ArrowRight, AlertCircle, KeyRound } from 'lucide-react';
-import { Role, Student } from '../types';
+import { Role, Student, Teacher } from '../types';
 
 interface LoginModalProps {
   onLogin: (role: Role, name: string, username: string) => void;
@@ -15,30 +15,38 @@ export function LoginModal({ onLogin, onParentAccess, students }: LoginModalProp
   const [error, setError] = useState('');
   const [searchName, setSearchName] = useState('');
 
-  // Predefined staff accounts
-  const staffAccounts = [
-    { role: 'guru' as Role, label: 'Guru BTQ', user: 'gurubtq', pass: 'btq2026', name: 'Ustadz H. Lukman Hakim, S.Pd.I' },
-    { role: 'guru' as Role, label: 'Guru Tahfidz', user: 'gurutahfidz', pass: 'tahfidz2026', name: 'Ustadz Ahmad Fauzi, Al-Hafidz' },
-    { role: 'admin' as Role, label: 'Administrator', user: 'admin', pass: 'smpm2026', name: 'Tim IT & Admin Sekolah' },
-  ];
-
   const handleTeacherLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
-    const found = staffAccounts.find((acc) => acc.user === username.trim().toLowerCase());
+    const usernameTrim = username.trim().toLowerCase();
+    const passwordTrim = password.trim();
 
-    if (!found) {
-      setError('Username staf tidak ditemukan.');
+    let matchedUser: { role: Role; name: string; user: string } | null = null;
+
+    if (usernameTrim === 'admin' && passwordTrim === 'smpm2026') {
+      matchedUser = { role: 'admin', name: 'Tim IT & Admin Sekolah', user: 'admin' };
+    } else if (usernameTrim === 'gurubtq' && passwordTrim === 'btq2026') {
+      matchedUser = { role: 'guru', name: 'Ustadz H. Lukman Hakim, S.Pd.I', user: 'gurubtq' };
+    } else if (usernameTrim === 'gurutahfidz' && passwordTrim === 'tahfidz2026') {
+      matchedUser = { role: 'guru', name: 'Ustadz Ahmad Fauzi, Al-Hafidz', user: 'gurutahfidz' };
+    } else {
+      const savedTeachers: Teacher[] = JSON.parse(localStorage.getItem('smpm2_teachers') || '[]');
+      const foundTeacher = savedTeachers.find((t) => t.username.toLowerCase() === usernameTrim);
+      if (foundTeacher) {
+        const expectedPass = foundTeacher.password || 'smpm22026';
+        if (passwordTrim === expectedPass) {
+          matchedUser = { role: 'guru', name: foundTeacher.name, user: foundTeacher.username };
+        }
+      }
+    }
+
+    if (!matchedUser) {
+      setError('Username atau Password salah.');
       return;
     }
 
-    if (found.pass !== password.trim()) {
-      setError('Password salah.');
-      return;
-    }
-
-    onLogin(found.role, found.name, found.user);
+    onLogin(matchedUser.role, matchedUser.name, matchedUser.user);
   };
 
   const filteredStudents = students.filter(
