@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Lock, User, Shield, Search, ArrowRight, AlertCircle, KeyRound } from 'lucide-react';
+import { BookOpen, Lock, Search, ArrowRight, AlertCircle, KeyRound } from 'lucide-react';
 import { Role, Student } from '../types';
 
 interface LoginModalProps {
@@ -39,12 +39,6 @@ export function LoginModal({ onLogin, onParentAccess, students }: LoginModalProp
     }
 
     onLogin(found.role, found.name, found.user);
-  };
-
-  const handleQuickDemo = (acc: typeof staffAccounts[0]) => {
-    setUsername(acc.user);
-    setPassword(acc.pass);
-    onLogin(acc.role, acc.name, acc.user);
   };
 
   const filteredStudents = students.filter(
@@ -120,22 +114,6 @@ export function LoginModal({ onLogin, onParentAccess, students }: LoginModalProp
                 Masuk Staf
               </button>
             </form>
-
-            <div className="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-1">
-              <span className="text-[10px] text-slate-400 block text-center uppercase tracking-wider">Akses Cepat Demo Staf:</span>
-              <div className="grid grid-cols-3 gap-1.5">
-                {staffAccounts.map((acc) => (
-                  <button
-                    key={acc.user}
-                    type="button"
-                    onClick={() => handleQuickDemo(acc)}
-                    className="text-[10px] font-semibold p-1.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-slate-700 dark:text-slate-300 truncate"
-                  >
-                    {acc.label}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
         )}
 
